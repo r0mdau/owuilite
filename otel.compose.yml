@@ -35,7 +35,7 @@ services:
       - netopenwebui
 
   tempo:
-    image: grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745
+    image: grafana/tempo:3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731
     command: [ "-config.file=/etc/tempo.yml" ]
     volumes:
       - ./confs/tempo-config.yml:/etc/tempo.yml
