@@ -1,6 +1,10 @@
-# Tempo 2.x, single binary. Everything lives under /var/tempo, which the
-# image creates owned by the non-root tempo user (10001), so the named volume
-# mounted there inherits that ownership.
+# Tempo 3.x, single binary (target: all). Everything lives under /var/tempo,
+# which the image creates owned by the non-root tempo user (10001), so the
+# named volume mounted there inherits that ownership.
+#
+# Tempo 3 replaced the ingester and compactor: recent traces are held by the
+# live-store, and compaction and retention run as backend-scheduler jobs
+# executed by the backend-worker. In single-binary mode no Kafka is needed.
 stream_over_http_enabled: true
 
 server:
@@ -9,8 +13,8 @@ server:
 
 distributor:
   receivers:
-    # The OpenTelemetry collector is the only sender. Since Tempo 2.7 the
-    # receivers bind to localhost by default, so listen on all interfaces.
+    # The OpenTelemetry collector is the only sender. The receivers bind to
+    # localhost by default, so listen on all interfaces.
     otlp:
       protocols:
         grpc:
@@ -18,15 +22,25 @@ distributor:
         http:
           endpoint: 0.0.0.0:4318
 
-ingester:
-  trace_idle_period: 10s               # the length of time after a trace has not received spans to consider it complete and flush it
+live_store:
   max_block_bytes: 1_000_000           # cut the head block when it hits this size or ...
   max_block_duration: 5m               #   this much time passes
 
-compactor:
+# The scheduler plans retention and compaction jobs, the worker runs them;
+# keep both in step.
+backend_scheduler:
+  provider:
+    compaction:
+      compaction:
+        compaction_window: 1h          # blocks in this time window will be compacted together
+        max_block_bytes: 100_000_000   # maximum size of compacted blocks
+        block_retention: 1h
+        compacted_block_retention: 10m
+
+backend_worker:
   compaction:
-    compaction_window: 1h              # blocks in this time window will be compacted together
-    max_block_bytes: 100_000_000       # maximum size of compacted blocks
+    compaction_window: 1h
+    max_block_bytes: 100_000_000
     block_retention: 1h
     compacted_block_retention: 10m
 
@@ -40,8 +54,6 @@ metrics_generator:
     remote_write:
       - url: http://prometheus:9090/api/v1/write
         send_exemplars: true
-  traces_storage:
-    path: /var/tempo/generator/traces
 
 storage:
   trace:
@@ -54,5 +66,6 @@ storage:
 overrides:
   defaults:
     metrics_generator:
-      # local-blocks backs TraceQL metrics queries in Grafana.
-      processors: [service-graphs, span-metrics, local-blocks]
+      # TraceQL metrics queries in Grafana are served by the live-store and
+      # the backend in Tempo 3, so the old local-blocks processor is gone.
+      processors: [service-graphs, span-metrics]
