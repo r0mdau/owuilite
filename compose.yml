@@ -116,6 +116,10 @@ services:
       interval: 1s
       timeout: 5s
       retries: 10
+      # First boot runs initdb, which can outlast 10 one-second retries when
+      # the whole stack starts at once. Failures in this window do not count,
+      # and the first success still marks the database healthy immediately.
+      start_period: 30s
     ports:
       - "5432:5432"
     networks:
@@ -135,6 +139,7 @@ services:
       interval: 1s
       timeout: 5s
       retries: 10
+      start_period: 30s
     networks:
       - netopenwebui
 
@@ -179,6 +184,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+      start_period: 30s
     networks:
       - netopenwebui
     volumes:
