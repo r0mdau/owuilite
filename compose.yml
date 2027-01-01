@@ -165,7 +165,7 @@ services:
 
   minio:
     # The MinIO project's own images are gone from Docker Hub and quay.io.
-    image: cgr.dev/chainguard/minio:latest@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7
+    image: cgr.dev/chainguard/minio:latest@sha256:474964d16792c39330e2c0abbf52ed515c3e4ac0fcdec977705ee1eae4e63e60
     # Runs as UID 65532, which can only write to a volume mounted on /data.
     command: server /data --console-address ":9001"
     ports:
