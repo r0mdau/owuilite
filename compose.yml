@@ -186,7 +186,7 @@ services:
 
   createbuckets:
     # This image has no shell, so mc takes its alias from MC_HOST_<alias>.
-    image: cgr.dev/chainguard/minio-client:latest@sha256:6bca8665beeac562caf45207060372e49e24b60a94eded2107d78a10345852c3
+    image: cgr.dev/chainguard/minio-client:latest@sha256:39d3d6910f9c1c303113cdd2c8e2f51143df84f91d05ed812628ec18324d54b4
     depends_on:
       minio:
         condition: service_healthy
